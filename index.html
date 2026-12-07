@@ -3121,6 +3121,8 @@
             var autoScrollAktif = false;
             var sedangAutoScrollTerprogram = false;
             var jariSedangMenyentuh = false;
+            var indeksTargetGlide = 0;
+            var waktuWheelTerakhir = 0;
 
             function batalkanAnimasiAutoGlide() {
                 if (rafAutoScrollId !== null) {
@@ -3162,6 +3164,14 @@
                 var tujuanTop = target.offsetTop;
                 var jarak = tujuanTop - awalTop;
                 var totalDurasi = (typeof durasiMs === 'number' && durasiMs > 0) ? durasiMs : DURASI_TRANSISI_AUTO_MS;
+
+                var iSlide;
+                for (iSlide = 0; iSlide < URUTAN_SLIDE_AUTO.length; iSlide++) {
+                    if (URUTAN_SLIDE_AUTO[iSlide].id === idSlideTujuan) {
+                        indeksTargetGlide = iSlide;
+                        break;
+                    }
+                }
 
                 if (Math.abs(jarak) < 2) {
                     kontainer.scrollTop = tujuanTop;
@@ -3306,24 +3316,75 @@
                 }, tungguMs);
             }
 
+            function gulirManualKeArah(arah) {
+                if (!STATE_APLIKASI.sudahDibuka) {
+                    return;
+                }
+                var dasarIdx = sedangAutoScrollTerprogram ? indeksTargetGlide : dapatkanIndeksSlideAktif();
+                var targetIdx = dasarIdx + arah;
+                if (targetIdx < 0) {
+                    targetIdx = 0;
+                } else if (targetIdx >= URUTAN_SLIDE_AUTO.length) {
+                    targetIdx = URUTAN_SLIDE_AUTO.length - 1;
+                }
+
+                if (targetIdx === dasarIdx && !sedangAutoScrollTerprogram) {
+                    return;
+                }
+
+                var targetSlide = URUTAN_SLIDE_AUTO[targetIdx];
+                if (targetSlide) {
+                    gulirHalusKeSlide(targetSlide.id, DURASI_TRANSISI_AUTO_MS, null);
+                }
+            }
+
             function inisialisasiSmartAutoScroll() {
                 var kontainer = document.getElementById('mainScrollStage');
                 if (!kontainer) {
                     return;
                 }
 
-                kontainer.addEventListener('touchstart', function () {
+                var manualSentuhAwalY = 0;
+                var manualSentuhAwalX = 0;
+
+                kontainer.addEventListener('touchstart', function (e) {
                     if (!STATE_APLIKASI.sudahDibuka) {
                         return;
                     }
                     jariSedangMenyentuh = true;
+                    if (e.touches && e.touches.length > 0) {
+                        manualSentuhAwalY = e.touches[0].clientY;
+                        manualSentuhAwalX = e.touches[0].clientX;
+                    }
                     jedaAutoScrollSementara(8500);
                 }, { passive: true });
 
-                kontainer.addEventListener('touchend', function () {
+                kontainer.addEventListener('touchmove', function (e) {
+                    if (!STATE_APLIKASI.sudahDibuka) {
+                        return;
+                    }
+                    if (e.touches && e.touches.length > 0) {
+                        var dy = Math.abs(manualSentuhAwalY - e.touches[0].clientY);
+                        var dx = Math.abs(manualSentuhAwalX - e.touches[0].clientX);
+                        if (dy > 6 && dy >= dx && e.cancelable) {
+                            e.preventDefault();
+                        }
+                    }
+                }, { passive: false });
+
+                kontainer.addEventListener('touchend', function (e) {
                     jariSedangMenyentuh = false;
-                    if (STATE_APLIKASI.sudahDibuka) {
-                        jedaAutoScrollSementara(8500);
+                    if (!STATE_APLIKASI.sudahDibuka) {
+                        return;
+                    }
+                    jedaAutoScrollSementara(8500);
+
+                    if (e.changedTouches && e.changedTouches.length > 0) {
+                        var selisihY = manualSentuhAwalY - e.changedTouches[0].clientY;
+                        var selisihX = manualSentuhAwalX - e.changedTouches[0].clientX;
+                        if (Math.abs(selisihY) > 22 && Math.abs(selisihY) > Math.abs(selisihX)) {
+                            gulirManualKeArah(selisihY > 0 ? 1 : -1);
+                        }
                     }
                 }, { passive: true });
 
@@ -3331,11 +3392,40 @@
                     jariSedangMenyentuh = false;
                 }, { passive: true });
 
-                kontainer.addEventListener('wheel', function () {
-                    if (STATE_APLIKASI.sudahDibuka) {
-                        jedaAutoScrollSementara(8500);
+                kontainer.addEventListener('wheel', function (e) {
+                    if (!STATE_APLIKASI.sudahDibuka) {
+                        return;
                     }
-                }, { passive: true });
+                    if (e.cancelable) {
+                        e.preventDefault();
+                    }
+                    var deltaY = e.deltaY || 0;
+                    if (Math.abs(deltaY) < 6) {
+                        return;
+                    }
+                    var sekarang = new Date().getTime();
+                    if (sekarang - waktuWheelTerakhir < 850) {
+                        return;
+                    }
+                    waktuWheelTerakhir = sekarang;
+                    jedaAutoScrollSementara(8500);
+                    gulirManualKeArah(deltaY > 0 ? 1 : -1);
+                }, { passive: false });
+
+                document.addEventListener('keydown', function (e) {
+                    if (!STATE_APLIKASI.sudahDibuka) {
+                        return;
+                    }
+                    if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+                        e.preventDefault();
+                        jedaAutoScrollSementara(8500);
+                        gulirManualKeArah(1);
+                    } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        jedaAutoScrollSementara(8500);
+                        gulirManualKeArah(-1);
+                    }
+                });
 
                 kontainer.addEventListener('scroll', function () {
                     if (STATE_APLIKASI.sudahDibuka && !sedangAutoScrollTerprogram) {
