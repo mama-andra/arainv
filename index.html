@@ -131,6 +131,11 @@
             overscroll-behavior-y: none;
         }
 
+        .mobile-scroll-container.is-auto-gliding {
+            scroll-snap-type: none !important;
+            scroll-behavior: auto !important;
+        }
+
         .invitation-slide {
             position: relative;
             width: 100%;
@@ -3097,22 +3102,36 @@
             }
 
             /**
-             * Mesin Smart Auto-Scroll (Berjalan setelah amplop dibuka, tetap bisa scroll manual kapan saja)
+             * Mesin Smart Auto-Scroll Sinematik 60fps (Cubic Ease-In-Out, tetap bisa scroll manual kapan saja)
              */
             var URUTAN_SLIDE_AUTO = [
                 { id: 'slideHalaman1', durasiMs: 0 },
-                { id: 'slideHalaman2', durasiMs: 4200 },
-                { id: 'slideHalaman3', durasiMs: 6500 },
-                { id: 'slideHalaman4', durasiMs: 7000 },
-                { id: 'slideHalaman5', durasiMs: 4000 },
-                { id: 'slideHalaman6', durasiMs: 6500 },
+                { id: 'slideHalaman2', durasiMs: 4800 },
+                { id: 'slideHalaman3', durasiMs: 7200 },
+                { id: 'slideHalaman4', durasiMs: 7800 },
+                { id: 'slideHalaman5', durasiMs: 4600 },
+                { id: 'slideHalaman6', durasiMs: 7200 },
                 { id: 'slideHalaman7', durasiMs: 0 }
             ];
+            var DURASI_TRANSISI_AUTO_MS = 1950;
             var timerAutoScroll = null;
             var timerJedaManual = null;
+            var rafAutoScrollId = null;
             var autoScrollAktif = false;
             var sedangAutoScrollTerprogram = false;
             var jariSedangMenyentuh = false;
+
+            function batalkanAnimasiAutoGlide() {
+                if (rafAutoScrollId !== null) {
+                    window.cancelAnimationFrame(rafAutoScrollId);
+                    rafAutoScrollId = null;
+                }
+                var kontainer = document.getElementById('mainScrollStage');
+                if (kontainer) {
+                    kontainer.classList.remove('is-auto-gliding');
+                }
+                sedangAutoScrollTerprogram = false;
+            }
 
             function hentikanSemuaTimerAutoScroll() {
                 if (timerAutoScroll) {
@@ -3123,6 +3142,71 @@
                     clearTimeout(timerJedaManual);
                     timerJedaManual = null;
                 }
+                batalkanAnimasiAutoGlide();
+            }
+
+            function gulirHalusKeSlide(idSlideTujuan, durasiMs, onSelesai) {
+                var kontainer = document.getElementById('mainScrollStage');
+                var target = document.getElementById(idSlideTujuan);
+                if (!kontainer || !target) {
+                    if (typeof onSelesai === 'function') {
+                        onSelesai();
+                    }
+                    return;
+                }
+
+                batalkanAnimasiAutoGlide();
+
+                var awalTop = kontainer.scrollTop;
+                var tujuanTop = target.offsetTop;
+                var jarak = tujuanTop - awalTop;
+                var totalDurasi = (typeof durasiMs === 'number' && durasiMs > 0) ? durasiMs : DURASI_TRANSISI_AUTO_MS;
+
+                if (Math.abs(jarak) < 2) {
+                    kontainer.scrollTop = tujuanTop;
+                    if (typeof onSelesai === 'function') {
+                        onSelesai();
+                    }
+                    return;
+                }
+
+                sedangAutoScrollTerprogram = true;
+                kontainer.classList.add('is-auto-gliding');
+
+                var waktuMulai = null;
+
+                function langkahAnimasi(waktuSekarang) {
+                    if (!sedangAutoScrollTerprogram || jariSedangMenyentuh) {
+                        batalkanAnimasiAutoGlide();
+                        return;
+                    }
+
+                    if (waktuMulai === null) {
+                        waktuMulai = waktuSekarang;
+                    }
+
+                    var berlalu = waktuSekarang - waktuMulai;
+                    var progres = Math.min(1, berlalu / totalDurasi);
+                    var kurva = progres < 0.5
+                        ? 4 * progres * progres * progres
+                        : 1 - Math.pow(-2 * progres + 2, 3) / 2;
+
+                    kontainer.scrollTop = awalTop + (jarak * kurva);
+
+                    if (progres < 1) {
+                        rafAutoScrollId = window.requestAnimationFrame(langkahAnimasi);
+                    } else {
+                        kontainer.scrollTop = tujuanTop;
+                        rafAutoScrollId = null;
+                        kontainer.classList.remove('is-auto-gliding');
+                        sedangAutoScrollTerprogram = false;
+                        if (typeof onSelesai === 'function') {
+                            onSelesai();
+                        }
+                    }
+                }
+
+                rafAutoScrollId = window.requestAnimationFrame(langkahAnimasi);
             }
 
             function dapatkanIndeksSlideAktif() {
@@ -3160,7 +3244,7 @@
                 }
 
                 var infoSlide = URUTAN_SLIDE_AUTO[idxSekarang];
-                var jedaMs = (infoSlide && infoSlide.durasiMs > 0) ? infoSlide.durasiMs : 4500;
+                var jedaMs = (infoSlide && infoSlide.durasiMs > 0) ? infoSlide.durasiMs : 4800;
 
                 timerAutoScroll = setTimeout(function () {
                     timerAutoScroll = null;
@@ -3176,17 +3260,13 @@
 
                     var targetBerikut = URUTAN_SLIDE_AUTO[idxSaatEksekusi + 1];
                     if (targetBerikut) {
-                        sedangAutoScrollTerprogram = true;
-                        gulirKeSlide(targetBerikut.id);
-                        setTimeout(function () {
-                            sedangAutoScrollTerprogram = false;
-                        }, 900);
-
-                        if (idxSaatEksekusi + 1 < URUTAN_SLIDE_AUTO.length - 1) {
-                            jadwalkanAutoScrollBerikutnya();
-                        } else {
-                            autoScrollAktif = false;
-                        }
+                        gulirHalusKeSlide(targetBerikut.id, DURASI_TRANSISI_AUTO_MS, function () {
+                            if (autoScrollAktif && idxSaatEksekusi + 1 < URUTAN_SLIDE_AUTO.length - 1) {
+                                jadwalkanAutoScrollBerikutnya();
+                            } else if (idxSaatEksekusi + 1 >= URUTAN_SLIDE_AUTO.length - 1) {
+                                autoScrollAktif = false;
+                            }
+                        });
                     }
                 }, jedaMs);
             }
@@ -3204,6 +3284,7 @@
                     clearTimeout(timerJedaManual);
                     timerJedaManual = null;
                 }
+                batalkanAnimasiAutoGlide();
 
                 var idxSekarang = dapatkanIndeksSlideAktif();
                 if (idxSekarang >= URUTAN_SLIDE_AUTO.length - 1) {
@@ -3282,7 +3363,14 @@
 
             function mulaiAutoScrollDariHalaman2() {
                 autoScrollAktif = true;
-                hentikanSemuaTimerAutoScroll();
+                if (timerAutoScroll) {
+                    clearTimeout(timerAutoScroll);
+                    timerAutoScroll = null;
+                }
+                if (timerJedaManual) {
+                    clearTimeout(timerJedaManual);
+                    timerJedaManual = null;
+                }
                 jadwalkanAutoScrollBerikutnya();
             }
 
@@ -3319,13 +3407,10 @@
                 );
 
                 setTimeout(function () {
-                    sedangAutoScrollTerprogram = true;
-                    gulirKeSlide('slideHalaman2');
-                    setTimeout(function () {
-                        sedangAutoScrollTerprogram = false;
+                    gulirHalusKeSlide('slideHalaman2', 1450, function () {
                         mulaiAutoScrollDariHalaman2();
-                    }, 900);
-                }, 520);
+                    });
+                }, 460);
 
                 if (!STATE_APLIKASI.sudahDibuka) {
                     STATE_APLIKASI.sudahDibuka = true;
