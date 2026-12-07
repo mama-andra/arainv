@@ -2318,16 +2318,17 @@
                     { imgId: 'imgPasanganHalaman7', wrapId: 'wrapPasanganP7' }
                 ];
 
+                var rasioBg = bgW / bgH;
                 var i;
                 for (i = 0; i < daftarOrnamen.length; i++) {
                     var elImg = document.getElementById(daftarOrnamen[i].imgId);
                     var elWrap = document.getElementById(daftarOrnamen[i].wrapId);
 
                     if (elImg && elWrap && elImg.naturalWidth > 0 && elImg.naturalHeight > 0) {
-                        var selisihW = Math.abs(elImg.naturalWidth - bgW) / bgW;
-                        var selisihH = Math.abs(elImg.naturalHeight - bgH) / bgH;
+                        var rasioImg = elImg.naturalWidth / elImg.naturalHeight;
+                        var selisihRasio = Math.abs(rasioImg - rasioBg);
 
-                        if (selisihW < 0.045 && selisihH < 0.045) {
+                        if (selisihRasio < 0.045) {
                             elWrap.classList.add('mode-full-canvas');
                         } else {
                             elWrap.classList.remove('mode-full-canvas');
