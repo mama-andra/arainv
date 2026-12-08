@@ -221,7 +221,7 @@
          * ========================================================================== */
         .layer-typography-invite {
             position: absolute;
-            top: 15.6%;
+            top: 11.2%;
             left: 0;
             width: 100%;
             text-align: center;
@@ -1227,6 +1227,7 @@
             object-position: center !important;
         }
 
+        .mode-full-canvas .p1-canvas-shift-wrap,
         .mode-full-canvas .p2-canvas-shift-wrap,
         .mode-full-canvas .p3-canvas-shift-wrap,
         .mode-full-canvas .p4-canvas-shift-wrap,
@@ -1237,6 +1238,11 @@
             height: 100%;
             object-fit: cover;
             object-position: center center;
+        }
+
+        /* Kompensasi Posisi Naik Amplop & Bunga Sudut Halaman 1 */
+        .mode-full-canvas .p1-canvas-shift-up {
+            transform: translate3d(0, -7.2%, 0);
         }
 
         .slide-safe-stage-p2 .mode-full-canvas .p2-canvas-shift-wrap,
@@ -1306,7 +1312,7 @@
         .envelope-touch-zone {
             position: absolute;
             left: 13%;
-            top: 42%;
+            top: 34.8%;
             width: 74%;
             height: 38%;
             z-index: 30;
@@ -1518,25 +1524,31 @@
 
                 <!-- 3. ORNAMEN AMPLOP BURGUNDY TERTUTUP -->
                 <div id="wrapAmplop" class="ornament-envelope-pos">
-                    <div class="sway-wrapper sway-envelope">
-                        <img id="imgAmplopHalaman1" class="ornament-img" alt="Amplop Undangan"
-                            referrerpolicy="no-referrer" />
+                    <div class="p1-canvas-shift-wrap p1-canvas-shift-up">
+                        <div class="sway-wrapper sway-envelope">
+                            <img id="imgAmplopHalaman1" class="ornament-img" alt="Amplop Undangan"
+                                referrerpolicy="no-referrer" />
+                        </div>
                     </div>
                 </div>
 
                 <!-- 4. ORNAMEN BUNGA KANAN ATAS -->
                 <div id="wrapBungaKanan" class="ornament-flower-right-pos">
-                    <div class="sway-wrapper sway-flower-right">
-                        <img id="imgBungaKananHalaman1" class="ornament-img" alt="Ornamen Bunga Kanan"
-                            referrerpolicy="no-referrer" />
+                    <div class="p1-canvas-shift-wrap p1-canvas-shift-up">
+                        <div class="sway-wrapper sway-flower-right">
+                            <img id="imgBungaKananHalaman1" class="ornament-img" alt="Ornamen Bunga Kanan"
+                                referrerpolicy="no-referrer" />
+                        </div>
                     </div>
                 </div>
 
                 <!-- 5. ORNAMEN BUNGA KIRI BAWAH -->
                 <div id="wrapBungaKiri" class="ornament-flower-left-pos">
-                    <div class="sway-wrapper sway-flower-left">
-                        <img id="imgBungaKiriHalaman1" class="ornament-img" alt="Ornamen Bunga Kiri"
-                            referrerpolicy="no-referrer" />
+                    <div class="p1-canvas-shift-wrap p1-canvas-shift-up">
+                        <div class="sway-wrapper sway-flower-left">
+                            <img id="imgBungaKiriHalaman1" class="ornament-img" alt="Ornamen Bunga Kiri"
+                                referrerpolicy="no-referrer" />
+                        </div>
                     </div>
                 </div>
 
