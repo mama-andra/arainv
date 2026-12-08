@@ -1345,9 +1345,23 @@
             }
         }
 
+        .guest-cover-bottom-fade {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 175px;
+            z-index: 24;
+            pointer-events: none;
+            background: linear-gradient(to top,
+                    rgba(251, 246, 240, 0.94) 0%,
+                    rgba(251, 246, 240, 0.78) 44%,
+                    rgba(251, 246, 240, 0) 100%);
+        }
+
         .guest-cover-cta-wrap {
             position: absolute;
-            bottom: 20px;
+            bottom: 10px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 35;
@@ -1365,22 +1379,22 @@
 
         .guest-cover-label {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 11.5px;
+            font-size: 11px;
             font-weight: 600;
             letter-spacing: 0.04em;
             color: #5a1016;
-            text-shadow: 0 1px 8px rgba(255, 250, 244, 0.96), 0 0 14px rgba(255, 250, 244, 0.9);
-            margin-bottom: 2px;
+            text-shadow: 0 1px 8px rgba(255, 250, 244, 0.98), 0 0 14px rgba(255, 250, 244, 0.94);
+            margin-bottom: 1px;
         }
 
         .guest-cover-name {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 16.5px;
+            font-size: 16px;
             font-weight: 700;
-            line-height: 1.28;
+            line-height: 1.25;
             color: #470a0f;
-            text-shadow: 0 1px 10px rgba(255, 250, 244, 0.98), 0 0 16px rgba(255, 250, 244, 0.92);
-            margin-bottom: 10px;
+            text-shadow: 0 1px 10px rgba(255, 250, 244, 0.98), 0 0 16px rgba(255, 250, 244, 0.95);
+            margin-bottom: 7px;
             word-break: break-word;
         }
 
@@ -1389,7 +1403,7 @@
             align-items: center;
             justify-content: center;
             gap: 7px;
-            padding: 8px 22px;
+            padding: 7px 22px;
             border-radius: 999px;
             background: linear-gradient(135deg, #77141c 0%, #580d13 100%);
             color: #fdf4e8;
@@ -1555,6 +1569,9 @@
                 <!-- ZONA KLIK AMPLOP -->
                 <button id="amplopInteraktif" type="button" class="envelope-touch-zone"
                     aria-label="Sentuh amplop untuk membuka undangan"></button>
+
+                <!-- GRADASI KABUT LEMBUT PENYAMAR BAWAH -->
+                <div class="guest-cover-bottom-fade" aria-hidden="true"></div>
 
                 <!-- BLOK SAPAAN TAMU & TOMBOL BUKA UNDANGAN -->
                 <div class="guest-cover-cta-wrap">
