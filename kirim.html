@@ -111,25 +111,26 @@
             'use strict';
 
             var STORAGE_KEY_NAMES = 'arainv_daftar_tamu_v1';
-            var STORAGE_KEY_TEMPLATE = 'arainv_template_wa_v1';
+            var STORAGE_KEY_TEMPLATE = 'arainv_template_wa_v2';
             var STORAGE_KEY_SENT = 'arainv_tamu_terkirim_v1';
 
             var TEMPLATE_DEFAULT = [
-                'Assalamu\'alaikum Warahmatullahi Wabarakatuh',
+                '_Assalamualaikum Warahmatullahi Wabarakatuh_',
                 '',
-                'Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i:',
-                '*{nama}*',
+                'Tanpa mengurangi rasa hormat, perkenankan kami mengundang *Bapak/Ibu/Saudara/i dimana saja berada* untuk menghadiri acara kami.',
                 '',
-                'untuk menghadiri acara pernikahan kami:',
-                '*Hj. Azra Mutia Toha (Hj. Ara) & H. Ahmad Iyad Muayyad (H. Iyad)*',
-                'Hari/Tanggal: Sabtu, 26 Desember 2026',
+                '*Berikut link undangan kami*, untuk info lengkap dari acara bisa kunjungi:',
                 '',
-                'Berikut tautan undangan digital kami:',
                 '{link}',
                 '',
-                'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
+                'Merupakan suatu kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan untuk hadir dan memberikan doa restu.',
                 '',
-                'Wassalamu\'alaikum Warahmatullahi Wabarakatuh'
+                '*Mohon maaf perihal undangan hanya di bagikan melalui pesan ini.*',
+                '',
+                'Terima kasih banyak atas perhatiannya.',
+                '',
+                'Salam Hormat',
+                'Hj. Ara & H. Iyad'
             ].join('\n');
 
             var inputBaseUrl = document.getElementById('inputBaseUrl');
