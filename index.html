@@ -1339,28 +1339,74 @@
             }
         }
 
-        .scroll-hint-pill {
+        .guest-cover-cta-wrap {
             position: absolute;
-            bottom: 18px;
+            bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 35;
-            display: inline-flex;
+            width: 84%;
+            max-width: 310px;
+            display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 6px;
-            padding: 6px 14px;
-            border-radius: 999px;
-            background: rgba(88, 16, 22, 0.75);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            color: #fdf6ee;
+            text-align: center;
+            padding: 10px 14px 12px;
+            border-radius: 18px;
+            background: radial-gradient(circle at center, rgba(45, 10, 14, 0.72) 0%, rgba(45, 10, 14, 0.48) 100%);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 238, 220, 0.24);
+            box-shadow: 0 10px 26px rgba(32, 6, 9, 0.34);
+        }
+
+        .guest-cover-label {
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 11px;
             font-weight: 500;
-            letter-spacing: 0.03em;
-            box-shadow: 0 4px 14px rgba(55, 12, 16, 0.22);
+            letter-spacing: 0.04em;
+            color: rgba(253, 244, 232, 0.92);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+            margin-bottom: 2px;
+        }
+
+        .guest-cover-name {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.28;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.52);
+            margin-bottom: 10px;
+            word-break: break-word;
+        }
+
+        .scroll-hint-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 8px 22px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #e7cba2 0%, #cfb082 100%);
+            color: #4d0d12;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            box-shadow: 0 6px 18px rgba(25, 5, 7, 0.36);
             cursor: pointer;
-            border: 1px solid rgba(255, 238, 224, 0.35);
-            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 248, 236, 0.75);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .scroll-hint-pill:hover {
+            filter: brightness(1.04);
+            transform: translateY(-1px);
+        }
+
+        .scroll-hint-pill:active {
+            transform: scale(0.97);
         }
 
         .preloader-overlay {
@@ -1501,13 +1547,18 @@
                 <button id="amplopInteraktif" type="button" class="envelope-touch-zone"
                     aria-label="Sentuh amplop untuk membuka undangan"></button>
 
-                <!-- INDIKATOR BUKA AMPLOP KE HALAMAN 2 -->
-                <button id="btnScrollUji" type="button" class="scroll-hint-pill">
-                    <span>Ketuk Amplop untuk Membuka Undangan</span>
-                    <svg class="w-3.5 h-3.5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
+                <!-- BLOK SAPAAN TAMU & TOMBOL BUKA UNDANGAN -->
+                <div class="guest-cover-cta-wrap">
+                    <span class="guest-cover-label">Kepada Yth:</span>
+                    <p id="namaTamuUndangan" class="guest-cover-name">Tamu Undangan</p>
+                    <button id="btnScrollUji" type="button" class="scroll-hint-pill">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <span>Buka Undangan</span>
+                    </button>
+                </div>
             </section>
 
             <!-- ==============================================================
@@ -3067,6 +3118,14 @@
                 }
             }
 
+            function perbaruiTampilanNamaTamu() {
+                var elNamaTamu = document.getElementById('namaTamuUndangan');
+                if (elNamaTamu) {
+                    var namaTampil = String(STATE_APLIKASI.namaTamu || 'Tamu Undangan').trim();
+                    elNamaTamu.textContent = namaTampil !== '' ? namaTampil : 'Tamu Undangan';
+                }
+            }
+
             function muatInfoTamuRingan() {
                 try {
                     var params = new URLSearchParams(window.location.search);
@@ -3078,6 +3137,8 @@
                     // Aman di dalam iframe sandbox
                 }
 
+                perbaruiTampilanNamaTamu();
+
                 if (typeof google !== 'undefined' && google.script && google.script.run) {
                     var argTamu = String(STATE_APLIKASI.namaTamu || 'Tamu Undangan');
 
@@ -3086,6 +3147,7 @@
                             if (res && res.status === 'success' && res.guest) {
                                 STATE_APLIKASI.idTamu = String(res.guest.idTamu || '');
                                 STATE_APLIKASI.namaTamu = String(res.guest.namaTamu || STATE_APLIKASI.namaTamu);
+                                perbaruiTampilanNamaTamu();
                             }
                         })
                         .withFailureHandler(function () {
