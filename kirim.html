@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kirim Undangan WhatsApp — Hj. Ara &amp; H. Iyad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(160deg, #f7ede0 0%, #ead6be 100%);
+            color: #461014;
+            min-height: 100vh;
+        }
+
+        .font-display {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+
+<body class="py-6 px-4">
+    <div class="max-w-3xl mx-auto space-y-5">
+        <!-- HEADER -->
+        <header class="bg-[#5f1117] text-[#fdf4e8] rounded-2xl p-6 shadow-xl border border-[#e7cba2]/30">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-[#e7cba2] font-semibold">Alat Kirim Undangan</p>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold mt-1">Hj. Ara &amp; H. Iyad</h1>
+                    <p class="text-xs sm:text-sm text-[#fdf4e8]/80 mt-1">
+                        Ketik daftar nama tamu di bawah, lalu langsung klik <strong>Kirim ke WhatsApp</strong> atau <strong>Salin</strong> tanpa perlu mengetik link manual.
+                    </p>
+                </div>
+                <a href="index.html" target="_blank" rel="noopener"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#e7cba2] text-[#4d0d12] font-bold text-xs sm:text-sm shadow hover:brightness-105 transition shrink-0">
+                    Lihat Undangan
+                </a>
+            </div>
+        </header>
+
+        <!-- PENGATURAN LINK & DAFTAR NAMA -->
+        <section class="bg-white/90 backdrop-blur rounded-2xl p-5 sm:p-6 shadow-md border border-[#c7a987]/40 space-y-4">
+            <div>
+                <label for="inputBaseUrl" class="block text-xs font-bold uppercase tracking-wider text-[#681116] mb-1.5">
+                    Alamat Web Undangan
+                </label>
+                <input id="inputBaseUrl" type="url" value="https://ara-iyad.my.id/"
+                    class="w-full rounded-xl border border-[#c7a987] bg-[#fffaf4] px-3.5 py-2.5 text-sm text-[#3d0c10] focus:outline-none focus:ring-2 focus:ring-[#681116]" />
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <label for="inputDaftarNama" class="block text-xs font-bold uppercase tracking-wider text-[#681116]">
+                        Daftar Nama Tamu (1 baris = 1 tamu)
+                    </label>
+                    <button id="btnResetTerkirim" type="button"
+                        class="text-[11px] font-semibold text-[#7b181f] hover:underline">
+                        Reset Tanda Centang
+                    </button>
+                </div>
+                <textarea id="inputDaftarNama" rows="5"
+                    placeholder="Contoh:&#10;Bapak H. Ahmad &amp; Keluarga&#10;Ibu Siti Aminah&#10;Sahabat &amp; Rekan Kerja&#10;Warga Tiktok"
+                    class="w-full rounded-xl border border-[#c7a987] bg-[#fffaf4] px-3.5 py-2.5 text-sm text-[#3d0c10] focus:outline-none focus:ring-2 focus:ring-[#681116]"></textarea>
+                <p class="text-[11px] text-[#681116]/75 mt-1">
+                    Tips: Anda bisa menyalin daftar nama langsung dari Catatan atau Excel/Sheets lalu tempel (paste) ke kotak ini.
+                </p>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <label for="inputTemplatePesan" class="block text-xs font-bold uppercase tracking-wider text-[#681116]">
+                        Template Pesan WhatsApp
+                    </label>
+                    <button id="btnResetTemplate" type="button"
+                        class="text-[11px] font-semibold text-[#7b181f] hover:underline">
+                        Kembalikan Teks Awal
+                    </button>
+                </div>
+                <textarea id="inputTemplatePesan" rows="7"
+                    class="w-full rounded-xl border border-[#c7a987] bg-[#fffaf4] px-3.5 py-2.5 text-sm text-[#3d0c10] leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#681116]"></textarea>
+                <p class="text-[11px] text-[#681116]/75 mt-1">
+                    Gunakan kata <strong>{nama}</strong> untuk nama tamu dan <strong>{link}</strong> untuk alamat link otomatis.
+                </p>
+            </div>
+        </section>
+
+        <!-- HASIL LINK SIAP KIRIM -->
+        <section class="bg-white/90 backdrop-blur rounded-2xl p-5 sm:p-6 shadow-md border border-[#c7a987]/40">
+            <div class="flex items-center justify-between gap-2 mb-4">
+                <h2 class="font-display text-lg sm:text-xl font-bold text-[#5f1117]">
+                    Daftar Siap Kirim (<span id="jumlahTamuBadge">0</span>)
+                </h2>
+                <span id="statusToastKirim"
+                    class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    Tersalin!
+                </span>
+            </div>
+
+            <div id="wadahKartuTamu" class="space-y-3"></div>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY_NAMES = 'arainv_daftar_tamu_v1';
+            var STORAGE_KEY_TEMPLATE = 'arainv_template_wa_v1';
+            var STORAGE_KEY_SENT = 'arainv_tamu_terkirim_v1';
+
+            var TEMPLATE_DEFAULT = [
+                'Assalamu\'alaikum Warahmatullahi Wabarakatuh',
+                '',
+                'Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i:',
+                '*{nama}*',
+                '',
+                'untuk menghadiri acara pernikahan kami:',
+                '*Hj. Azra Mutia Toha (Hj. Ara) & H. Ahmad Iyad Muayyad (H. Iyad)*',
+                'Hari/Tanggal: Sabtu, 26 Desember 2026',
+                '',
+                'Berikut tautan undangan digital kami:',
+                '{link}',
+                '',
+                'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.',
+                '',
+                'Wassalamu\'alaikum Warahmatullahi Wabarakatuh'
+            ].join('\n');
+
+            var inputBaseUrl = document.getElementById('inputBaseUrl');
+            var inputDaftarNama = document.getElementById('inputDaftarNama');
+            var inputTemplatePesan = document.getElementById('inputTemplatePesan');
+            var wadahKartuTamu = document.getElementById('wadahKartuTamu');
+            var jumlahTamuBadge = document.getElementById('jumlahTamuBadge');
+            var statusToastKirim = document.getElementById('statusToastKirim');
+            var btnResetTemplate = document.getElementById('btnResetTemplate');
+            var btnResetTerkirim = document.getElementById('btnResetTerkirim');
+
+            var daftarTerkirim = {};
+            var timerStatusToast = null;
+
+            function muatPenyimpananLokal() {
+                try {
+                    var savedNames = localStorage.getItem(STORAGE_KEY_NAMES);
+                    if (savedNames !== null && savedNames !== '') {
+                        inputDaftarNama.value = savedNames;
+                    } else {
+                        inputDaftarNama.value = 'Bapak H. Ahmad & Keluarga\nIbu Siti Aminah\nSahabat & Rekan Kerja';
+                    }
+
+                    var savedTemplate = localStorage.getItem(STORAGE_KEY_TEMPLATE);
+                    inputTemplatePesan.value = (savedTemplate !== null && savedTemplate.trim() !== '')
+                        ? savedTemplate
+                        : TEMPLATE_DEFAULT;
+
+                    var savedSent = localStorage.getItem(STORAGE_KEY_SENT);
+                    if (savedSent) {
+                        daftarTerkirim = JSON.parse(savedSent) || {};
+                    }
+                } catch (errStorage) {
+                    inputDaftarNama.value = 'Bapak H. Ahmad & Keluarga\nIbu Siti Aminah';
+                    inputTemplatePesan.value = TEMPLATE_DEFAULT;
+                    daftarTerkirim = {};
+                }
+            }
+
+            function simpanStateLokal() {
+                try {
+                    localStorage.setItem(STORAGE_KEY_NAMES, inputDaftarNama.value);
+                    localStorage.setItem(STORAGE_KEY_TEMPLATE, inputTemplatePesan.value);
+                    localStorage.setItem(STORAGE_KEY_SENT, JSON.stringify(daftarTerkirim));
+                } catch (errSave) {
+                    // Abaikan jika private mode
+                }
+            }
+
+            function tampilkanStatusSalin(teks) {
+                statusToastKirim.textContent = teks || 'Berhasil disalin!';
+                statusToastKirim.classList.remove('hidden');
+                if (timerStatusToast) {
+                    clearTimeout(timerStatusToast);
+                }
+                timerStatusToast = setTimeout(function () {
+                    statusToastKirim.classList.add('hidden');
+                }, 2200);
+            }
+
+            function salinKeClipboard(teks, labelNotif) {
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(teks)
+                        .then(function () {
+                            tampilkanStatusSalin(labelNotif);
+                        })
+                        .catch(function () {
+                            salinFallback(teks, labelNotif);
+                        });
+                } else {
+                    salinFallback(teks, labelNotif);
+                }
+            }
+
+            function salinFallback(teks, labelNotif) {
+                var area = document.createElement('textarea');
+                area.value = teks;
+                area.style.position = 'fixed';
+                area.style.opacity = '0';
+                document.body.appendChild(area);
+                area.focus();
+                area.select();
+                try {
+                    document.execCommand('copy');
+                    tampilkanStatusSalin(labelNotif);
+                } catch (errCopy) {
+                    tampilkanStatusSalin('Gagal menyalin');
+                }
+                document.body.removeChild(area);
+            }
+
+            function bangunLinkTamu(baseUrl, namaTamu) {
+                var bersihUrl = String(baseUrl || 'https://ara-iyad.my.id/').trim();
+                if (bersihUrl === '') {
+                    bersihUrl = 'https://ara-iyad.my.id/';
+                }
+                var pemisah = bersihUrl.indexOf('?') === -1 ? '?' : '&';
+                var encodedNama = encodeURIComponent(namaTamu).replace(/%20/g, '+');
+                return bersihUrl + pemisah + 'to=' + encodedNama;
+            }
+
+            function bangunPesanLengkap(templateStr, namaTamu, linkTamu) {
+                return String(templateStr || TEMPLATE_DEFAULT)
+                    .split('{nama}').join(namaTamu)
+                    .split('{link}').join(linkTamu);
+            }
+
+            function tandaiTerkirim(namaTamu) {
+                daftarTerkirim[namaTamu.toLowerCase()] = true;
+                simpanStateLokal();
+                renderDaftarTamu();
+            }
+
+            function renderDaftarTamu() {
+                var baris = inputDaftarNama.value.split(/\r?\n/);
+                var daftarNamaValid = [];
+                var i;
+                for (i = 0; i < baris.length; i++) {
+                    var trimmed = baris[i].trim();
+                    if (trimmed !== '') {
+                        daftarNamaValid.push(trimmed);
+                    }
+                }
+
+                jumlahTamuBadge.textContent = String(daftarNamaValid.length);
+                wadahKartuTamu.innerHTML = '';
+
+                if (daftarNamaValid.length === 0) {
+                    var kosongEl = document.createElement('p');
+                    kosongEl.className = 'text-sm text-[#681116]/70 text-center py-6';
+                    kosongEl.textContent = 'Belum ada nama tamu. Silakan ketik atau paste daftar nama di kotak atas.';
+                    wadahKartuTamu.appendChild(kosongEl);
+                    return;
+                }
+
+                var baseUrl = inputBaseUrl.value;
+                var templateStr = inputTemplatePesan.value;
+
+                daftarNamaValid.forEach(function (namaTamu, idx) {
+                    var linkTamu = bangunLinkTamu(baseUrl, namaTamu);
+                    var pesanLengkap = bangunPesanLengkap(templateStr, namaTamu, linkTamu);
+                    var sudahDikirim = Boolean(daftarTerkirim[namaTamu.toLowerCase()]);
+
+                    var kartu = document.createElement('div');
+                    kartu.className = sudahDikirim
+                        ? 'rounded-xl border border-emerald-300 bg-emerald-50/70 p-4 transition'
+                        : 'rounded-xl border border-[#c7a987]/50 bg-[#fffaf4] p-4 transition';
+
+                    var barisAtas = document.createElement('div');
+                    barisAtas.className = 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
+
+                    var infoWrap = document.createElement('div');
+                    infoWrap.className = 'min-w-0 flex-1';
+
+                    var judulRow = document.createElement('div');
+                    judulRow.className = 'flex items-center gap-2 flex-wrap';
+
+                    var nomorBadge = document.createElement('span');
+                    nomorBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#681116]/10 text-[#681116]';
+                    nomorBadge.textContent = '#' + String(idx + 1);
+
+                    var namaEl = document.createElement('h3');
+                    namaEl.className = 'font-bold text-sm sm:text-base text-[#3d0c10] break-words';
+                    namaEl.textContent = namaTamu;
+
+                    judulRow.appendChild(nomorBadge);
+                    judulRow.appendChild(namaEl);
+
+                    if (sudahDikirim) {
+                        var sentBadge = document.createElement('span');
+                        sentBadge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white';
+                        sentBadge.textContent = 'Sudah Dikirim';
+                        judulRow.appendChild(sentBadge);
+                    }
+
+                    var linkPreview = document.createElement('p');
+                    linkPreview.className = 'text-xs text-[#7b181f]/80 truncate mt-1';
+                    linkPreview.textContent = linkTamu;
+
+                    infoWrap.appendChild(judulRow);
+                    infoWrap.appendChild(linkPreview);
+
+                    var tombolWrap = document.createElement('div');
+                    tombolWrap.className = 'flex flex-wrap items-center gap-2 shrink-0';
+
+                    var btnWa = document.createElement('a');
+                    btnWa.href = 'https://wa.me/?text=' + encodeURIComponent(pesanLengkap);
+                    btnWa.target = '_blank';
+                    btnWa.rel = 'noopener';
+                    btnWa.className = 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#16a34a] hover:bg-[#15803d] text-white font-semibold text-xs shadow-sm transition';
+                    btnWa.textContent = 'Kirim ke WhatsApp';
+                    btnWa.addEventListener('click', function () {
+                        tandaiTerkirim(namaTamu);
+                    });
+
+                    var btnSalinPesan = document.createElement('button');
+                    btnSalinPesan.type = 'button';
+                    btnSalinPesan.className = 'px-3 py-2 rounded-lg bg-[#681116] hover:bg-[#520d11] text-white font-semibold text-xs shadow-sm transition';
+                    btnSalinPesan.textContent = 'Salin Pesan';
+                    btnSalinPesan.addEventListener('click', function () {
+                        salinKeClipboard(pesanLengkap, 'Pesan ' + namaTamu + ' tersalin!');
+                        tandaiTerkirim(namaTamu);
+                    });
+
+                    var btnSalinLink = document.createElement('button');
+                    btnSalinLink.type = 'button';
+                    btnSalinLink.className = 'px-3 py-2 rounded-lg border border-[#c7a987] bg-white hover:bg-[#f7ede0] text-[#5f1117] font-semibold text-xs transition';
+                    btnSalinLink.textContent = 'Salin Link';
+                    btnSalinLink.addEventListener('click', function () {
+                        salinKeClipboard(linkTamu, 'Link ' + namaTamu + ' tersalin!');
+                    });
+
+                    tombolWrap.appendChild(btnWa);
+                    tombolWrap.appendChild(btnSalinPesan);
+                    tombolWrap.appendChild(btnSalinLink);
+
+                    barisAtas.appendChild(infoWrap);
+                    barisAtas.appendChild(tombolWrap);
+                    kartu.appendChild(barisAtas);
+                    wadahKartuTamu.appendChild(kartu);
+                });
+            }
+
+            muatPenyimpananLokal();
+            renderDaftarTamu();
+
+            inputBaseUrl.addEventListener('input', function () {
+                renderDaftarTamu();
+            });
+            inputDaftarNama.addEventListener('input', function () {
+                simpanStateLokal();
+                renderDaftarTamu();
+            });
+            inputTemplatePesan.addEventListener('input', function () {
+                simpanStateLokal();
+                renderDaftarTamu();
+            });
+
+            btnResetTemplate.addEventListener('click', function () {
+                inputTemplatePesan.value = TEMPLATE_DEFAULT;
+                simpanStateLokal();
+                renderDaftarTamu();
+                tampilkanStatusSalin('Template dikembalikan!');
+            });
+
+            btnResetTerkirim.addEventListener('click', function () {
+                daftarTerkirim = {};
+                simpanStateLokal();
+                renderDaftarTamu();
+                tampilkanStatusSalin('Tanda centang direset!');
+            });
+        })();
+    </script>
+</body>
+
+</html>
